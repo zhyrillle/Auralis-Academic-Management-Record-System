@@ -8,12 +8,11 @@
     "phil_iri_literal_pct",
     "phil_iri_inferential_pct",
     "phil_iri_critical_pct",
-    "phil_iri_unavailable",
     "absence_rate"
   ],
   "threshold": 0.35,
   "selected_parameters": {
-    "max_depth": 4
+    "max_depth": 6
   },
   "hyperparameter_grid": {
     "max_depth": [
@@ -38,32 +37,32 @@
   ],
   "threshold_tie_break": "Higher precision, then higher threshold",
   "dev_metrics": {
-    "average_precision": 0.6820462557390613,
-    "recall": 0.926829268292683,
-    "precision": 0.48717948717948717,
-    "f1": 0.6386554621848739,
-    "f2": 0.7851239669421488,
-    "accuracy": 0.7839195979899497,
-    "tn": 118,
-    "fp": 40,
-    "fn": 3,
-    "tp": 38,
+    "average_precision": 0.6890148574705238,
+    "recall": 0.9512195121951219,
+    "precision": 0.5,
+    "f1": 0.6554621848739496,
+    "f2": 0.8057851239669421,
+    "accuracy": 0.7939698492462312,
+    "tn": 119,
+    "fp": 39,
+    "fn": 2,
+    "tp": 39,
     "alerts": 78,
     "rows": 199,
     "failures": 41
   },
   "test_metrics": {
-    "average_precision": 0.4739377289377289,
+    "average_precision": 0.4471978557504873,
     "recall": 0.8,
-    "precision": 0.38095238095238093,
-    "f1": 0.5161290322580645,
-    "f2": 0.6557377049180327,
-    "accuracy": 0.7,
-    "tn": 27,
-    "fp": 13,
+    "precision": 0.4,
+    "f1": 0.5333333333333333,
+    "f2": 0.6666666666666666,
+    "accuracy": 0.72,
+    "tn": 28,
+    "fp": 12,
     "fn": 2,
     "tp": 8,
-    "alerts": 21,
+    "alerts": 20,
     "rows": 50,
     "failures": 10
   },
@@ -80,7 +79,7 @@
     "SVM internal probability estimation is not learner-group-aware; outer DEV folds are learner-disjoint.",
     "Few learners and failing outcomes limit conclusions; transitions repeat learners.",
     "Cayetano grades; Defensor grades are as recorded.",
-    "Task counts and coverage are excluded from the nine model inputs.",
+    "Task counts and coverage are excluded from the eight model inputs.",
     "English quarter records do not validate three-term performance.",
     "Risk scores are not calibrated probabilities and do not establish causal effects."
   ]
