@@ -9,7 +9,7 @@ function missingRecordSources({ profile, features }) {
     sources.push({ source: 'attendance', label: 'Attendance',
       reason: profile.attendanceReason || 'Complete, valid source-term attendance records are needed.' });
   }
-  if (profile.screeningStatus !== 'available' || features.phil_iri_unavailable !== 0
+  if (profile.screeningStatus !== 'available'
     || !['literal', 'inferential', 'critical'].every(part => valid(features[`phil_iri_${part}_pct`], 100))) {
     sources.push({ source: 'phil_iri', label: 'PHIL-IRI',
       reason: profile.screeningReason || 'Complete, valid and dated screening sub-scores are needed.' });

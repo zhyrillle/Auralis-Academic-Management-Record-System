@@ -15,14 +15,13 @@ const activities = () => [
   { activity_id: 5, component_code: 'STE', activity_name: 'Term Exam', highest_possible_score: 80, raw_score: 60 },
 ].map(row => ({ ...row, grade_sheet_id: 10, student_section_id: 501, score_id: row.activity_id, score_status: 'ENCODED' }));
 
-test('uses nine inputs, saved official grade and weighted EXS PS, not raw sum or WS', () => {
+test('uses eight inputs, saved official grade and weighted EXS PS, not raw sum or WS', () => {
   const result = academicFeatures(candidate, activities(), weights);
-  assert.equal(Object.keys(result.features).length, 9);
+  assert.equal(Object.keys(result.features).length, 8);
   assert.equal(result.features.ww_pct, 80);
   assert.equal(result.features.pt_pct, 80);
   assert.equal(result.features.qa_pct, 75); // .5*30 + 1*30 + .75*40
   assert.equal(result.features.previous_final_grade, 80);
-  assert.equal(result.features.phil_iri_unavailable, 1);
   assert.equal(result.features.phil_iri_literal_pct, null);
   assert.equal(result.features.absence_rate, null);
   const changedWeights = weights.map(row => ({ ...row, percentage: row.component_code === 'WW' ? 30 : row.component_code === 'PT' ? 50 : 20 }));
@@ -128,7 +127,7 @@ test('complete screening normalizes against saved maxima and preserves a real ze
   assert.equal(result.reason, null);
   assert.equal(result.assessedOn, '2026-06-15');
   assert.deepEqual(result.features, { phil_iri_literal_pct: 50, phil_iri_inferential_pct: 75,
-    phil_iri_critical_pct: 0, phil_iri_unavailable: 0 });
+    phil_iri_critical_pct: 0 });
   const changed = screeningFeatures({ ...screening, literal_max: 20, literal_score: 10 }, screeningPeriod);
   assert.equal(changed.features.phil_iri_literal_pct, 50);
 });
@@ -144,7 +143,7 @@ test('incomplete, untested, malformed and out-of-period screening never becomes 
     const result = screeningFeatures({ ...screening, ...changes }, screeningPeriod);
     assert.ok(result.reason, JSON.stringify(changes));
     assert.deepEqual(result.features, { phil_iri_literal_pct: null, phil_iri_inferential_pct: null,
-      phil_iri_critical_pct: null, phil_iri_unavailable: 1 });
+      phil_iri_critical_pct: null });
   }
   assert.ok(screeningFeatures(screening).reason);
   assert.ok(screeningFeatures(null, screeningPeriod).reason);
@@ -155,7 +154,8 @@ test('school calendar dates use Manila boundaries rather than the previous UTC d
     schoolYearStart: new Date('2026-05-31T16:00:00Z'),
     sourceEnd: new Date('2026-09-15T15:59:59Z'), targetStart: new Date('2026-09-15T16:00:00Z'),
   });
-  assert.equal(result.features.phil_iri_unavailable, 0);
+  assert.equal(result.reason, null);
+  assert.equal(result.features.phil_iri_literal_pct, 50);
   assert.ok(screeningFeatures({ ...screening, assessed_on: '2026-05-31' }, {
     ...screeningPeriod, schoolYearStart: new Date('2026-05-31T16:00:00Z'),
   }).reason);
@@ -171,9 +171,9 @@ test('prediction joins screening by enrollment year without reading oral Post-Te
   assert.ok(db.calls.every(call => !call.sql.includes('PHIL_IRI_ASSESSMENT')));
   assert.equal(result.eligible[0].features.phil_iri_literal_pct, 50);
   assert.equal(result.eligible[0].features.phil_iri_critical_pct, 0);
-  assert.equal(result.eligible[0].features.phil_iri_unavailable, 0);
+  assert.equal(result.eligible[0].profile.screeningStatus, 'available');
   assert.equal(result.eligible[0].profile.screeningAssessmentDate, '2026-06-15');
-  assert.equal(Object.keys(result.eligible[0].features).length, 9);
+  assert.equal(Object.keys(result.eligible[0].features).length, 8);
   assert.equal(result.eligible[0].features.absence_rate, null);
 });
 
@@ -184,7 +184,6 @@ test('another enrollment, duplicate screening, missing date and later results re
   ]) {
     const result = await loadInputs(fakeDatabase({ screeningRows }), { schoolYear: '2026-2027', term: 'T2' }, new Date('2026-10-05'));
     assert.equal(result.eligible.length, 1);
-    assert.equal(result.eligible[0].features.phil_iri_unavailable, 1);
     assert.equal(result.eligible[0].features.phil_iri_literal_pct, null);
     assert.equal(result.eligible[0].profile.screeningStatus, 'unavailable');
   }
@@ -222,13 +221,13 @@ const sourceAttendance = {
     student_section_id: 501, section_id: 8, school_year_id: 3, status })),
 };
 
-test('complete source-term attendance reaches the nine model inputs, not a training default', async () => {
+test('complete source-term attendance reaches the eight model inputs, not a training default', async () => {
   const db = fakeDatabase({ termStart: '2026-09-14', ...sourceAttendance });
   const result = await loadInputs(db, { schoolYear: '2026-2027', term: 'T2' }, new Date('2026-10-05'));
   assert.equal(result.eligible[0].features.absence_rate, 0.5);
   assert.equal(result.eligible[0].profile.attendanceStatus, 'available');
   assert.equal(result.eligible[0].profile.attendanceSummary.classDays, 2);
-  assert.equal(Object.keys(result.eligible[0].features).length, 9);
+  assert.equal(Object.keys(result.eligible[0].features).length, 8);
   const queries = db.calls.filter(call => call.sql.includes('FROM ATTENDANCE'));
   assert.equal(queries.length, 2);
   assert.deepEqual(queries[0].params, [3, '2026-09-14', '2026-09-15', 8]);

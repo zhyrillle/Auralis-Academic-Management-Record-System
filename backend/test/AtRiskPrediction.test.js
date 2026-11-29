@@ -11,7 +11,7 @@ function learner(id = 1, changes = {}) {
     attendanceSummary: { absentDays: 2, classDays: 40 }, ...changes.profile },
   features: { ww_pct: 80, pt_pct: 80, qa_pct: 75, previous_final_grade: 80,
     phil_iri_literal_pct: 50, phil_iri_inferential_pct: 75, phil_iri_critical_pct: 0,
-    phil_iri_unavailable: 0, absence_rate: 0.05, ...changes.features } };
+    absence_rate: 0.05, ...changes.features } };
 }
 
 function harness({ eligible = [], unavailable = [], sourceError, modelError } = {}) {
@@ -57,9 +57,9 @@ test('missing attendance, screening or both withhold labels and preserve source 
     learner(1, { profile: { attendanceStatus: 'unavailable', attendanceReason: 'Attendance is incomplete for 3 weekdays.' },
       features: { absence_rate: null } }),
     learner(2, { profile: { screeningStatus: 'unavailable', screeningReason: 'Screening assessment date is missing or invalid.' },
-      features: { phil_iri_literal_pct: null, phil_iri_inferential_pct: null, phil_iri_critical_pct: null, phil_iri_unavailable: 1 } }),
+      features: { phil_iri_literal_pct: null, phil_iri_inferential_pct: null, phil_iri_critical_pct: null } }),
     learner(3, { profile: { attendanceStatus: 'unavailable', screeningStatus: 'unavailable' },
-      features: { absence_rate: null, phil_iri_literal_pct: null, phil_iri_inferential_pct: null, phil_iri_critical_pct: null, phil_iri_unavailable: 1 } }),
+      features: { absence_rate: null, phil_iri_literal_pct: null, phil_iri_inferential_pct: null, phil_iri_critical_pct: null } }),
   ];
   const h = harness({ eligible });
   const result = plain(await h.model.getPreview(filters));
@@ -90,7 +90,7 @@ test('source availability and valid feature values are both required', async () 
     { profile: { attendanceStatus: 'unavailable' } },
     { profile: { screeningStatus: 'unavailable' } },
     { features: { absence_rate: null } }, { features: { absence_rate: NaN } }, { features: { absence_rate: 1.1 } },
-    { features: { phil_iri_unavailable: 1 } }, { features: { phil_iri_literal_pct: null } },
+    { features: { phil_iri_literal_pct: null } },
     { features: { phil_iri_inferential_pct: -1 } }, { features: { phil_iri_critical_pct: 101 } },
   ]) {
     const h = harness({ eligible: [learner(1, changes)] });

@@ -16,7 +16,7 @@ class ModelWorkerTests(unittest.TestCase):
     def record(self):
         return dict(ww_pct=80, pt_pct=80, qa_pct=75, previous_final_grade=80,
                     phil_iri_literal_pct=None, phil_iri_inferential_pct=None,
-                    phil_iri_critical_pct=None, phil_iri_unavailable=1, absence_rate=None)
+                    phil_iri_critical_pct=None, absence_rate=None)
 
     def test_same_saved_pipeline_with_missing_values(self):
         record = self.record()
@@ -61,14 +61,15 @@ class ModelWorkerTests(unittest.TestCase):
 
     def test_invalid_and_inconsistent_inputs_fail(self):
         for changes in ({'ww_pct': None}, {'qa_pct': 101}, {'absence_rate': 25},
-                        {'phil_iri_unavailable': 0}, {'pt_pct': float('inf')}):
+                        {'phil_iri_literal_pct': 50}, {'pt_pct': float('inf')}):
             record = {**self.record(), **changes}
             with self.assertRaises(ValueError):
                 predict(self.bundle, self.metadata, [record])
 
-    def test_legacy_task_counts_are_rejected(self):
-        with self.assertRaises(ValueError):
-            predict(self.bundle, self.metadata, [{**self.record(), 'ww_task_count': 8}])
+    def test_legacy_task_counts_and_unavailable_flag_are_rejected(self):
+        for extra in ({'ww_task_count': 8}, {'phil_iri_unavailable': 0}):
+            with self.assertRaises(ValueError):
+                predict(self.bundle, self.metadata, [{**self.record(), **extra}])
 
 
 if __name__ == '__main__':

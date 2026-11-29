@@ -35,18 +35,16 @@ def predict(bundle, metadata, records):
         raise ValueError("Expected at most 5000 feature records.")
     for record in records:
         if set(record) != set(bundle["features"]):
-            raise ValueError("Each record must supply the nine named model inputs.")
+            raise ValueError("Each record must supply the eight named model inputs.")
         for name, value in record.items():
-            if value is None and (name.startswith("phil_iri_") and name != "phil_iri_unavailable" or name == "absence_rate"):
+            if value is None and (name.startswith("phil_iri_") or name == "absence_rate"):
                 continue
-            maximum = 1 if name in ("absence_rate", "phil_iri_unavailable") else 100
+            maximum = 1 if name == "absence_rate" else 100
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= maximum:
                 raise ValueError(f"Invalid input: {name}.")
-        if record["phil_iri_unavailable"] not in (0, 1):
-            raise ValueError("Phil-IRI availability must be 0 or 1.")
-        missing = [record[name] is None for name in bundle["features"] if name.startswith("phil_iri_") and name != "phil_iri_unavailable"]
-        if (record["phil_iri_unavailable"] == 1 and not all(missing)) or (record["phil_iri_unavailable"] == 0 and any(missing)):
-            raise ValueError("Phil-IRI sub-scores and availability flag disagree.")
+        missing = [record[name] is None for name in bundle["features"] if name.startswith("phil_iri_")]
+        if any(missing) and not all(missing):
+            raise ValueError("Phil-IRI sub-scores must either all be provided or all be missing.")
     scores = []
     if records:
         frame = pd.DataFrame(records, columns=bundle["features"]).astype(float)

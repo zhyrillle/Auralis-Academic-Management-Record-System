@@ -1,7 +1,7 @@
 # English next-term risk preview
 
 This is a read-only, local research integration, not an operational alert system.
-The Principal prediction and breakdown pages use the same saved nine-input Random
+The Principal prediction and breakdown pages use the same saved eight-input Random
 Forest export as the notebook and simulator. No fitting, threshold search,
 notification, grade write, or prediction database write takes place.
 
@@ -68,7 +68,7 @@ them executes Python code. Runtime mismatches fail closed.
 
 Training, model comparison, threshold selection, and held-out test evaluation
 artifacts for `english-model.joblib` (SHA-256:
-`449c7505d4ae9b8924289a78884d381bc3984c07be82a16c02ca9c0d99658ad8`) are archived
+`eb29c53cf85f7787def50a3f54f88072c4b309965fe9fa67928793db8d333bbf`) are archived
 in `backend/ml/research/` without any raw or identifiable learner records:
 
 - `Auralis_at-risk.ipynb` — end-to-end training, 5-fold learner-grouped CV,
@@ -101,7 +101,7 @@ in `backend/ml/research/` without any raw or identifiable learner records:
   year. The test must be taken, dated from the first term's start through the completed
   source term's end and before the target term, and have all three valid earned/HPS
   pairs. Missing, invalid, duplicated or out-of-period results leave all three inputs
-  null with `phil_iri_unavailable = 1`. Oral Post-Test results are never substituted.
+  null and mark `screeningStatus = 'unavailable'`. Oral Post-Test results are never substituted.
 - Attendance: `AttendanceRiskFeatures` reads existing adviser SECTION sheets and
   learner entries, scoped to the same section, school year and completed source term.
   Datetime boundaries are converted to Manila dates; if the two terms meet on the

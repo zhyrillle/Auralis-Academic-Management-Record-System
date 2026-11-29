@@ -30,7 +30,7 @@ function calendarDate(value) {
 // Screening is an all-or-none model input, not an oral Post-Test reading level.
 function screeningFeatures(row, { schoolYearStart, sourceEnd, targetStart } = {}) {
   const features = { phil_iri_literal_pct: null, phil_iri_inferential_pct: null,
-    phil_iri_critical_pct: null, phil_iri_unavailable: 1 };
+    phil_iri_critical_pct: null };
   const unavailable = reason => ({ features, reason, assessedOn: null });
   if (!row) return unavailable('No screening result recorded.');
   const assessedOn = row.assessed_on;
@@ -52,7 +52,7 @@ function screeningFeatures(row, { schoolYearStart, sourceEnd, targetStart } = {}
     }
     percentages[`phil_iri_${component}_pct`] = score / max * 100;
   }
-  return { features: { ...percentages, phil_iri_unavailable: 0 }, reason: null, assessedOn };
+  return { features: { ...percentages }, reason: null, assessedOn };
 }
 
 function academicFeatures(candidate, activities, weightRows) {
@@ -100,7 +100,7 @@ function academicFeatures(candidate, activities, weightRows) {
     ww_pct: calculated.components.WW.ps, pt_pct: calculated.components.PT.ps,
     qa_pct: calculated.components.QA.ps, previous_final_grade: previousGrade,
     phil_iri_literal_pct: null, phil_iri_inferential_pct: null, phil_iri_critical_pct: null,
-    phil_iri_unavailable: 1, absence_rate: null,
+    absence_rate: null,
   } };
 }
 
