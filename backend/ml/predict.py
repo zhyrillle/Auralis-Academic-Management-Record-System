@@ -53,7 +53,7 @@ def predict(bundle, metadata, records):
         "modelVersion": metadata["version"], "threshold": float(bundle["threshold"]),
         "predictions": [{
             "score": float(score),
-            "riskLevel": "low" if score <= 0.30 else "medium" if score < 0.70 else "high",
+            "riskLevel": "low" if score < bundle["threshold"] else "medium" if score < 0.70 else "high",
             "predictedAtRisk": bool(score >= bundle["threshold"]),
         } for score in scores],
     }
