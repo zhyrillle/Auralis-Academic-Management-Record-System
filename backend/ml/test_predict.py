@@ -26,6 +26,8 @@ class ModelWorkerTests(unittest.TestCase):
         self.assertTrue(math.isclose(result['predictions'][0]['score'], expected, abs_tol=1e-12))
         self.assertEqual(result['threshold'], 0.35)
         self.assertEqual(result['predictions'][0]['predictedAtRisk'], bool(expected >= 0.35))
+        expected_band = 'low' if expected < 0.35 else 'medium' if expected < 0.70 else 'high'
+        self.assertEqual(result['predictions'][0]['riskLevel'], expected_band)
 
     def test_empty_batch_checks_model_without_inventing_rows(self):
         self.assertEqual(predict(self.bundle, self.metadata, [])['predictions'], [])

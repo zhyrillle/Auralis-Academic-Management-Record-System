@@ -145,8 +145,8 @@ in `backend/ml/research/` without any raw or identifiable learner records:
 
 `GET /api/principal/at-risk-prediction/preview` returns mode, subject, source/target
 term, model version, threshold, generation time, warnings, scored learners and
-unavailable learners separately. Bands: Low ≤0.30, Moderate >0.30 and <0.70,
-High ≥0.70. `predictedAtRisk` uses the saved **0.35** threshold independently.
+unavailable learners separately. Bands: Low <0.35, Medium 0.35 to <0.70,
+High ≥0.70 — aligned with the saved **0.35** `predictedAtRisk` threshold.
 The UI shows Low/Medium/High labels, not numeric model scores. Internal scores are
 not calibrated failure probabilities.
 
