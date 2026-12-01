@@ -53,7 +53,7 @@ function RiskModal({ onClose, userId, initialBand = 'high' }) {
     if (prediction && value !== 'all' && !readiness.find(row => String(row.sectionId) === value)?.ready) setMode('monitoring');
   };
   const matching = students.filter(student => (section === 'all' || String(student.section_id) === section)
-    && `${student.name} ${student.lrn || ''} ${student.subjects.map(subject => subject.name).join(' ')}`.toLowerCase().includes(search.trim().toLowerCase()));
+    && `${student.name} ${student.subjects.map(subject => subject.name).join(' ')}`.toLowerCase().includes(search.trim().toLowerCase()));
   const counts = { high: 0, medium: 0, low: 0 };
   matching.forEach(student => counts[student.risk_level]++);
   const visible = matching.filter(student => selectedBand === 'all' || student.risk_level === selectedBand);
@@ -96,7 +96,7 @@ function RiskModal({ onClose, userId, initialBand = 'high' }) {
             </button>)}
           </div>
           <div className="risk-review__filters">
-            <input aria-label="Search learners" placeholder="Search name, LRN, or subject…" value={search} onChange={event => setSearch(event.target.value)} />
+            <input aria-label="Search learners" placeholder="Search name or subject…" value={search} onChange={event => setSearch(event.target.value)} />
             <DropdownSelect label="Filter section" value={section} onChange={changeSection}
               className="risk-review__section-filter"
               options={[{ value: 'all', label: 'All sections' }, ...sections.map(([id, name]) => ({ value: id, label: name }))]} />
@@ -108,7 +108,7 @@ function RiskModal({ onClose, userId, initialBand = 'high' }) {
           <div className="at-risk-modal__list">{visible.map(student => <article key={student.student_section_id}
             className={`risk-review__student risk-review__band--${student.risk_level}`}>
             <div className="at-risk-modal__student-card-top"><div><h3>{student.name}</h3>
-              <p>{student.grade_level} · {student.section_name}{student.lrn && ` · LRN: ${student.lrn}`}</p></div>
+              <p>{student.grade_level} · {student.section_name}</p></div>
               <span className="risk-review__pill">{labels[student.risk_level]} Risk</span></div>
             <ul className="risk-review__subjects">{student.subjects.map(subject => <li key={subject.name}>
               <span>{subject.name}</span><span>{subject.riskLevel ? `${labels[subject.riskLevel]} · ${prediction ? 'Submitted grade' : 'Grade preview'} ${subject.grade}`

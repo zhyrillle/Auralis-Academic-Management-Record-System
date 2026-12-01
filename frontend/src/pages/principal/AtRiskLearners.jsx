@@ -60,12 +60,6 @@ function LearnerList({ level }) {
         onSectionChange={value => { setSection(value); setPage(1); }}
         onAdviserChange={value => { setAdviser(value); setPage(1); }} onClear={clearFilters} />
     </AtRiskFilters>
-    {[preview.gradeLevel, section, adviser].some(value => value !== 'all') && <div className="ar-active-filters">
-      {preview.gradeLevel !== 'all' && <span>Grade {preview.gradeLevel}</span>}
-      {section !== 'all' && <span>Section {section.split('|')[1]}</span>}
-      {adviser !== 'all' && <span>Adviser: {adviser}</span>}
-      <button type="button" onClick={clearFilters}>Clear filters</button>
-    </div>}
     <SearchBar query={search} setQuery={value => { setSearch(value); setPage(1); }} placeholder="Search name, grade, section or adviser…" />
     {error ? <div className="ar-preview-error" role="alert"><strong>Unable to load learners</strong>
       <p>{error}</p><button type="button" onClick={preview.retry}>Retry</button></div>
