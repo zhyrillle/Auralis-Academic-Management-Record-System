@@ -98,13 +98,11 @@
 .ar-filter-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .ar-filter-panel .dropdown-select__menu { width: 100%; }
 .ar-filter-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: #17376d; }
-.ar-filter-panel-heading button, .ar-active-filters button { padding: 0; border: 0; background: transparent; color: #315da5; font-size: 12px; cursor: pointer; }
+.ar-filter-panel-heading button { padding: 0; border: 0; background: transparent; color: #315da5; font-size: 12px; cursor: pointer; }
 .ar-filter-panel-heading button:disabled { opacity: .45; cursor: default; }
 .ar-filter-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: #526580; font-size: 12px; }
-.ar-active-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
-.ar-active-filters span { padding: 4px 9px; border-radius: 6px; color: #17376d; background: #e9eef6; }
 
-.ar-list-back:focus-visible, .ar-record-availability a:focus-visible, .ar-list-pagination button:focus-visible, .ar-filter-icon-button:focus-visible, .ar-filter-panel button:focus-visible, .ar-active-filters button:focus-visible { outline: 2px solid #112d61; outline-offset: 3px; }
+.ar-list-back:focus-visible, .ar-record-availability a:focus-visible, .ar-list-pagination button:focus-visible, .ar-filter-icon-button:focus-visible, .ar-filter-panel button:focus-visible { outline: 2px solid #112d61; outline-offset: 3px; }
 .ar-prediction-list-panel { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .ar-prediction-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .ar-prediction-list-heading h2 { margin: 0; color: #123062; font-size: 17px; }
