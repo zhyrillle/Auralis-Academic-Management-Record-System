@@ -982,7 +982,7 @@ export default function AdviserDashboard() {
               loading={loading}
             />
             <AdviserStatCard
-              title="Lowest Performing Sec..."
+              title="Lowest Performing Section"
               value={summary?.lowestPerformingSection ?? "—"}
               subtitle={summary?.lowestPerformingSectionNote ?? "No data"}
               animateSubtitle
