@@ -93,8 +93,8 @@ async function getTeacherClasses(userId) {
     return [[]];
   });
 
-  // 2. Adviser assignments
-  const [advisoryRows] = await db.execute(
+  // 2. Adviser assignments (keep latest advisory assignment per school year, matching Admin list)
+  const [rawAdvisoryRows] = await db.execute(
     `SELECT DISTINCT
        saa.adviser_assignment_id,
        sec.section_id,
@@ -118,6 +118,16 @@ async function getTeacherClasses(userId) {
     console.warn('Error querying adviser assignments:', err.message);
     return [[]];
   });
+
+  const latestAdvisoryByYear = new Map();
+  for (const row of rawAdvisoryRows || []) {
+    const syKey = String(row.school_year_id ?? '');
+    const prev = latestAdvisoryByYear.get(syKey);
+    if (!prev || Number(row.adviser_assignment_id || 0) > Number(prev.adviser_assignment_id || 0)) {
+      latestAdvisoryByYear.set(syKey, row);
+    }
+  }
+  const advisoryRows = Array.from(latestAdvisoryByYear.values());
 
   return { teachingRows, advisoryRows };
 }
@@ -1267,12 +1277,13 @@ router.get('/subject-area-performance', async (req, res) => {
       return res.status(400).json({ error: 'userId is required' });
     }
 
-    // 1. Get adviser's assigned advisory section
+    // 1. Get adviser's assigned advisory section (latest per user, matching Admin list)
     const [advSection] = await db.execute(
       `SELECT saa.section_id, sec.section_name
        FROM SECTION_ADVISER_ASSIGNMENT saa
        JOIN SECTION sec ON sec.section_id = saa.section_id
        WHERE saa.user_id = ?
+       ORDER BY saa.adviser_assignment_id DESC
        LIMIT 1`,
       [userId]
     ).catch(() => [[]]);
@@ -1350,12 +1361,13 @@ router.get('/core-values', async (req, res) => {
     };
 
     if (userId) {
-      // Find adviser's advisory section
+      // Find adviser's advisory section (latest per user, matching Admin list)
       const [advSection] = await db.execute(
         `SELECT saa.section_id, sec.section_name
          FROM SECTION_ADVISER_ASSIGNMENT saa
          JOIN SECTION sec ON sec.section_id = saa.section_id
          WHERE saa.user_id = ?
+         ORDER BY saa.adviser_assignment_id DESC
          LIMIT 1`,
         [userId]
       ).catch(() => [[]]);
@@ -1653,6 +1665,11 @@ router.get('/grade-range-report', async (req, res) => {
           LEFT JOIN SUBJECT_OFFERING so ON so.section_id = sec.section_id AND (so.school_year_id = saa.school_year_id OR so.school_year_id IS NULL)
           LEFT JOIN SUBJECT s ON s.subject_id = so.subject_id
           WHERE saa.user_id = ?
+            AND saa.adviser_assignment_id = (
+              SELECT MAX(saa2.adviser_assignment_id)
+              FROM SECTION_ADVISER_ASSIGNMENT saa2
+              WHERE saa2.user_id = saa.user_id AND saa2.school_year_id = saa.school_year_id
+            )
           ${schoolYearId && schoolYearId !== 'all' ? 'AND saa.school_year_id = ?' : ''}
           ${subjectId && subjectId !== 'all' ? 'AND s.subject_id = ?' : ''}
           ORDER BY gl.grade_level_id ASC, sec.section_name ASC

@@ -861,6 +861,19 @@ class Section {
       });
     }
 
+    // Align with Admin User Management (ORDER BY adviser_assignment_id DESC LIMIT 1 per school year):
+    // keep only the latest advisory assignment per school year so superseded advisory rows
+    // do not turn subject teaching classes in another section into Advisory Classes.
+    const latestAdvisoryByYear = new Map();
+    for (const row of advisoryRows) {
+      const syKey = String(row.school_year_id ?? '');
+      const prev = latestAdvisoryByYear.get(syKey);
+      if (!prev || Number(row.adviser_assignment_id || 0) > Number(prev.adviser_assignment_id || 0)) {
+        latestAdvisoryByYear.set(syKey, row);
+      }
+    }
+    advisoryRows = Array.from(latestAdvisoryByYear.values());
+
     const advisorySections = new Set(advisoryRows.map(row => `${row.section_id}:${row.school_year_id}`));
 
     const checkIsSpecialized = (val) => {

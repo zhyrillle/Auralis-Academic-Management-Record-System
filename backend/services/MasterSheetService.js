@@ -109,7 +109,16 @@ class MasterSheetService {
       [numericUserId],
     );
 
-    return rows.map((row) => ({
+    const latestByYear = new Map();
+    for (const row of rows) {
+      const syKey = String(row.school_year_id ?? '');
+      const prev = latestByYear.get(syKey);
+      if (!prev || Number(row.adviser_assignment_id || 0) > Number(prev.adviser_assignment_id || 0)) {
+        latestByYear.set(syKey, row);
+      }
+    }
+
+    return Array.from(latestByYear.values()).map((row) => ({
       adviserAssignmentId: Number(row.adviser_assignment_id),
       sectionId: Number(row.section_id),
       schoolYearId: Number(row.school_year_id),
