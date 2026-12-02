@@ -543,10 +543,9 @@ export default function WSConfig() {
           {currentSchoolYear && (
             <div
               className="ws-config-current-year"
-              aria-label="Current school year"
+              aria-label="DepEd grading order"
             >
-              <span>{formatSchoolYear(currentSchoolYear)}</span>
-              <small>Current</small>
+              <span>DepEd Order No. 015, s. 2026</span>
             </div>
           )}
           {isEditing ? (
